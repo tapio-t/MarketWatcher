@@ -28,11 +28,38 @@ class TileAlignmentTest {
         // Narrow enough that "Yield curve 10y–2y" takes two lines and "Prev. close" one.
         rule.setContent { MaterialTheme { Box(Modifier.width(240.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
 
+        assertLinedUp("Prev. close", "Day change", "Yield curve 10y–2y")
+    }
+
+    /** Today's "S&P 500 day change" row: one-line labels, only Day change has ⓘ. */
+    @Test fun valuesLineUpWithInfoMark() {
+        val group = TileGroup("Test", listOf(
+            Tile("Close", "7,296", "04.12.2026"),
+            Tile("Prev. close", "7,406", "03.12.2026"),
+            Tile("Day change", "−1.49%", "04.12.2026", info = InfoKind.DAY_CHANGE),
+        ))
+        rule.setContent { MaterialTheme { Box(Modifier.width(400.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
+        assertLinedUp("Close", "Prev. close", "Day change")
+    }
+
+    /** Today's Trend row: "200-day avg" without ⓘ next to "Average is" and "vs average" with it. */
+    @Test fun trendRowLinesUp() {
+        val group = TileGroup("Trend", listOf(
+            Tile("200-day avg", "7,367", "04.12.2026"),
+            Tile("Average is", "Rising", "04.12.2026", info = InfoKind.SMA_TREND),
+            Tile("vs average", "−1.0%", "04.12.2026", flagged = true, info = InfoKind.VS_AVERAGE),
+        ))
+        rule.setContent { MaterialTheme { Box(Modifier.width(400.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
+        assertLinedUp("200-day avg", "Average is", "vs average")
+    }
+
+    /** Values and dates of the tiles start at the same height as the first tile's. */
+    private fun assertLinedUp(first: String, vararg others: String) {
         // Unmerged tree: a tile with ⓘ is clickable, which merges its texts into the tile node.
         fun top(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).getBoundsInRoot().top.value
-        val value = top("value:Prev. close")
-        val date = top("date:Prev. close")
-        for (label in listOf("Day change", "Yield curve 10y–2y")) {
+        val value = top("value:$first")
+        val date = top("date:$first")
+        for (label in others) {
             assertEquals(label, value, top("value:$label"), 0.5f)
             assertEquals(label, date, top("date:$label"), 0.5f)
         }
