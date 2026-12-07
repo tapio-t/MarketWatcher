@@ -2,6 +2,16 @@
 
 Versions are tagged `vX.Y` on `main`. Dates are DD.MM.YYYY.
 
+## 1.0 (07.12.2026)
+- Version 1.0 (version code 30; 0.29 was only a test build on the phone, not released).
+- Tiles: ⓘ stays on the line of the label's last word ("Days below / avg ⓘ"), never alone on the
+  second line.
+- Tiles: values and dates really line up now. 0.28 did not fix what was seen on the phone: the
+  tiles with ⓘ ("Day change", "Average is", "vs average") had their numbers about 11 dp lower,
+  because ⓘ was a separate text in a taller fallback font. ⓘ is now part of the label (it wraps with
+  it on a narrow tile), and every label in a row is as tall as the row's tallest label, whatever
+  makes it taller (two lines, ⓘ, a larger font size).
+
 ## 0.28 (07.12.2026)
 - Tiles: values and dates line up on every row. When one label in a row takes two lines (e.g.
   "Day change ⓘ" on a narrow tile), the other labels in that row keep two lines too, so "Prev. close"
