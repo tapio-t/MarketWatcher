@@ -3,12 +3,17 @@
 Versions are tagged `vX.Y` on `main`. Dates are DD.MM.YYYY.
 
 ## 0.29 (07.12.2026)
-- Tiles: values and dates line up on every row. The tiles with ⓘ ("Day change", "Average is",
-  "vs average") had their numbers about 11 dp lower than the tiles next to them, because ⓘ was a
-  separate text in a taller fallback font. ⓘ is now part of the label (it wraps with it on a narrow
-  tile), and every label in a row is as tall as the row's tallest label, whatever makes it taller
-  (two lines, ⓘ, a larger font size). Rows of short labels stay as compact as before.
-- 0.28 (only line-counting for two-line labels) was not released; it did not fix the ⓘ tiles.
+- Tiles: values and dates really line up now. 0.28 did not fix what was seen on the phone: the
+  tiles with ⓘ ("Day change", "Average is", "vs average") had their numbers about 11 dp lower,
+  because ⓘ was a separate text in a taller fallback font. ⓘ is now part of the label (it wraps with
+  it on a narrow tile), and every label in a row is as tall as the row's tallest label, whatever
+  makes it taller (two lines, ⓘ, a larger font size).
+
+## 0.28 (07.12.2026)
+- Tiles: values and dates line up on every row. When one label in a row takes two lines (e.g.
+  "Day change ⓘ" on a narrow tile), the other labels in that row keep two lines too, so "Prev. close"
+  and "Day change" show their numbers at the same height. Rows where every label fits on one line
+  stay as compact as before.
 
 ## 0.27 (19.11.2026)
 - Notifications stand out: MarketWatcher's own amber chart icon (was the generic "i") with amber
