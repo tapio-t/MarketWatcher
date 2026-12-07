@@ -2,6 +2,12 @@
 
 Versions are tagged `vX.Y` on `main`. Dates are DD.MM.YYYY.
 
+## 0.28 (07.12.2026)
+- Tiles: values and dates line up on every row. When one label in a row takes two lines (e.g.
+  "Day change ⓘ" on a narrow tile), the other labels in that row keep two lines too, so "Prev. close"
+  and "Day change" show their numbers at the same height. Rows where every label fits on one line
+  stay as compact as before.
+
 ## 0.27 (19.11.2026)
 - Notifications stand out: MarketWatcher's own amber chart icon (was the generic "i") with amber
   colour, and every title starts with 🟠 (tests: "Test: 🟠 …").
