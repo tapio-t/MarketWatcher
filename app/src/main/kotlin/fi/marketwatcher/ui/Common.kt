@@ -30,7 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -277,11 +280,14 @@ internal fun ValueGrid(groups: List<TileGroup>, perRow: Int, onInfo: ((InfoKind)
                 if (g.title.isNotEmpty()) Text(g.title.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.6.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = if (i == 0) 0.dp else 4.dp).semantics { heading() })
+                // Labels in a row take as many lines as the longest one, so the values and dates line up.
+                var labelLines by remember(g.tiles, perRow) { mutableIntStateOf(1) }
                 // Same height for every tile in a row, even when one has an extra line.
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     g.tiles.forEach { t ->
                         val open = if (onInfo != null && t.info != null) ({ onInfo(t.info) }) else null
-                        ValueTile(t, open, Modifier.weight(1f).fillMaxHeight())
+                        ValueTile(t, open, labelLines, { n -> if (n > labelLines) labelLines = n },
+                            Modifier.weight(1f).fillMaxHeight())
                     }
                     repeat(perRow - g.tiles.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -291,7 +297,7 @@ internal fun ValueGrid(groups: List<TileGroup>, perRow: Int, onInfo: ((InfoKind)
 }
 
 @Composable
-private fun ValueTile(v: Tile, onClick: (() -> Unit)?, modifier: Modifier) {
+private fun ValueTile(v: Tile, onClick: (() -> Unit)?, labelLines: Int, onLabelLines: (Int) -> Unit, modifier: Modifier) {
     val warn = palette().warn
     val border = if (v.flagged) warn.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant
     val shape = RoundedCornerShape(12.dp)
@@ -303,14 +309,17 @@ private fun ValueTile(v: Tile, onClick: (() -> Unit)?, modifier: Modifier) {
         .padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Two lines, so a longer label ("Days below avg") shows in full on a narrow tile.
-            Text(v.label, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            // minLines: as many lines as the row's longest label (see ValueGrid).
+            Text(v.label, fontSize = 11.sp, lineHeight = 13.sp, minLines = labelLines, maxLines = 2,
+                overflow = TextOverflow.Ellipsis, onTextLayout = { onLabelLines(it.lineCount) },
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
             if (onClick != null) Text(" ⓘ", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary)
         }
         Text(v.value, fontSize = 17.sp, fontFamily = FontFamily.Monospace, maxLines = 1,
-            color = if (v.flagged) warn else MaterialTheme.colorScheme.onSurface)
+            color = if (v.flagged) warn else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.testTag("value:${v.label}"))
         Text(v.date, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("date:${v.label}"))
         if (v.sub != null) Text(v.sub, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 6,
             overflow = TextOverflow.Ellipsis, color = if (v.flagged) warn else MaterialTheme.colorScheme.onSurfaceVariant)
     }
