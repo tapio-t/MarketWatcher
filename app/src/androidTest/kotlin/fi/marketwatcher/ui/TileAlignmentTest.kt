@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -51,6 +54,20 @@ class TileAlignmentTest {
         ))
         rule.setContent { MaterialTheme { Box(Modifier.width(400.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
         assertLinedUp("200-day avg", "Average is", "vs average")
+    }
+
+    /** "Days below avg" on a phone-width row: ⓘ stays on the line of "avg", not alone on the second line. */
+    @Test fun infoMarkStaysWithLastWord() {
+        val group = TileGroup("Trend", listOf(Tile("Days below avg", "1", "04.12.2026", info = InfoKind.DAYS_BELOW)))
+        rule.setContent { MaterialTheme { Box(Modifier.width(340.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
+
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.onNodeWithTag("label:Days below avg", useUnmergedTree = true)
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        val mark = layout.layoutInput.text.text.indexOf('ⓘ')
+        assertEquals("label wraps at this width", 2, layout.lineCount)
+        assertEquals("ⓘ on the line of \"avg\"", layout.getLineForOffset(mark - 2), layout.getLineForOffset(mark))
     }
 
     /** Values and dates of the tiles start at the same height as the first tile's. */

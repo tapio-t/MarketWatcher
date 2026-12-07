@@ -316,14 +316,16 @@ private fun ValueTile(v: Tile, onClick: (() -> Unit)?, labelHeight: Int, onLabel
         // Two lines, so a longer label ("Days below avg") shows in full on a narrow tile.
         // At least as tall as the row's tallest label (see ValueGrid). ⓘ is part of the label text, so it
         // wraps with the label; its fallback font still makes the line a little taller than plain text.
+        // The no-break space keeps ⓘ on the line of the label's last word ("Days below / avg ⓘ").
         val primary = MaterialTheme.colorScheme.primary
         Text(buildAnnotatedString {
                 append(v.label)
-                if (onClick != null) withStyle(SpanStyle(color = primary)) { append(" ⓘ") }
+                if (onClick != null) withStyle(SpanStyle(color = primary)) { append(" ⓘ") }
             }, fontSize = 11.sp, lineHeight = 13.sp, maxLines = 2,
             overflow = TextOverflow.Ellipsis, onTextLayout = { onLabelHeight(it.size.height) },
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.heightIn(min = with(LocalDensity.current) { labelHeight.toDp() }))
+            modifier = Modifier.heightIn(min = with(LocalDensity.current) { labelHeight.toDp() })
+                .testTag("label:${v.label}"))
         Text(v.value, fontSize = 17.sp, fontFamily = FontFamily.Monospace, maxLines = 1,
             color = if (v.flagged) warn else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.testTag("value:${v.label}"))
