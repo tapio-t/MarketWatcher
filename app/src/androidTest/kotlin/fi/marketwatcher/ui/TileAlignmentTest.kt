@@ -28,11 +28,13 @@ class TileAlignmentTest {
         // Narrow enough that "Yield curve 10y–2y" takes two lines and "Prev. close" one.
         rule.setContent { MaterialTheme { Box(Modifier.width(240.dp)) { ValueGrid(listOf(group), perRow = 3, onInfo = {}) } } }
 
-        val value = rule.onNodeWithTag("value:Prev. close").getBoundsInRoot().top.value
-        val date = rule.onNodeWithTag("date:Prev. close").getBoundsInRoot().top.value
+        // Unmerged tree: a tile with ⓘ is clickable, which merges its texts into the tile node.
+        fun top(tag: String) = rule.onNodeWithTag(tag, useUnmergedTree = true).getBoundsInRoot().top.value
+        val value = top("value:Prev. close")
+        val date = top("date:Prev. close")
         for (label in listOf("Day change", "Yield curve 10y–2y")) {
-            assertEquals(label, value, rule.onNodeWithTag("value:$label").getBoundsInRoot().top.value, 0.5f)
-            assertEquals(label, date, rule.onNodeWithTag("date:$label").getBoundsInRoot().top.value, 0.5f)
+            assertEquals(label, value, top("value:$label"), 0.5f)
+            assertEquals(label, date, top("date:$label"), 0.5f)
         }
     }
 }
